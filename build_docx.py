@@ -264,6 +264,26 @@ for sub, items in C.ROLE_POSITIONING.items():
     body.append(heading(sub, 3))
     for it in items:
         body.append(bullet(it))
+
+# A.4 Reporting structure & A.5 Resources (optional, rendered if present)
+if getattr(C, "ORG_GROUPS", None):
+    body.append(heading("A.4 Reporting Structure & Technology Organization", 2))
+    body.append(text_para("Reports to:  " + C.ORG_REPORTS_TO, bold=True, size=18,
+                          color=GREY, spacing_after=80))
+    body.append(text_para(C.ORG_TOP, align="center", bold=True, size=26,
+                          color="FFFFFF", shade=PRIMARY, spacing_after=100))
+    body.append(text_para("Direct-report pillars", bold=True, size=22, color=PRIMARY))
+    _gk = list(C.ORG_GROUPS.keys())
+    _ml = max(len(C.ORG_GROUPS[k]) for k in _gk)
+    _rows = [[C.ORG_GROUPS[k][i] if i < len(C.ORG_GROUPS[k]) else "" for k in _gk]
+             for i in range(_ml)]
+    body.append(table(_gk, _rows, col_pcts=[34, 33, 33], zebra=True))
+    body.append(text_para(C.ORG_DOTTED, italic=True, size=16, color=GREY))
+if getattr(C, "RESOURCES_ROWS", None):
+    body.append(heading("A.5 Resources & Investment Envelope", 2))
+    body.append(table(C.RESOURCES_COLUMNS, C.RESOURCES_ROWS, col_pcts=[22, 46, 32],
+                      zebra=True, first_col_bold=True, font=18))
+    body.append(text_para(C.RESOURCES_NOTE, italic=True, size=16, color=GREY))
 body.append(page_break())
 
 # ================= PART B — CORE FUNCTIONAL DOMAINS =======================

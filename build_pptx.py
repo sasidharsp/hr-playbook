@@ -407,6 +407,47 @@ for sub, items in C.ROLE_POSITIONING.items():
 bullets_slide("Role Positioning", "Reporting, span and the stakeholder ecosystem",
               "Part A \u2022 Positioning", pos, two_col=True, body_sz=1150)
 
+# ---- optional: visual reporting structure (org chart) ----
+def org_slide():
+    shapes = header("Reporting Structure & Technology Organization",
+                    "Where the role reports and how the organization is structured",
+                    "Part A \u2022 Organization")
+    sid = 60
+    shapes.append(textbox(sid, inch(0.5), inch(2.0), SW - inch(1.0), inch(0.46),
+        [para(r("Reports to:  ", sz=1100, color=ACCENT, b=True) +
+              r(C.ORG_REPORTS_TO, sz=1100, color="DDE6F5"), space_before=0)],
+        fill=PRIMARY, anchor="ctr")); sid += 1
+    cw = inch(5.4); cx = (SW - cw) // 2
+    shapes.append(textbox(sid, cx, inch(2.64), cw, inch(0.62),
+        [para(r(C.ORG_TOP, sz=1500, color=WHITE, b=True), align="ctr", space_before=0)],
+        fill=ACCENT, anchor="ctr")); sid += 1
+    gk = list(C.ORG_GROUPS.keys())
+    margin = inch(0.5); gap = inch(0.3)
+    colw = (SW - 2 * margin - 2 * gap) // 3
+    ytop = inch(3.6); hh = inch(0.5); ph = inch(0.62); pgap = inch(0.12)
+    for ci, k in enumerate(gk):
+        x = margin + ci * (colw + gap)
+        shapes.append(textbox(sid, x, ytop, colw, hh,
+            [para(r(k, sz=1150, color=WHITE, b=True), align="ctr", space_before=0)],
+            fill=PRIMARY, anchor="ctr")); sid += 1
+        for pi, p in enumerate(C.ORG_GROUPS[k]):
+            y = ytop + hh + pgap + pi * (ph + pgap)
+            shapes.append(textbox(sid, x, y, colw, ph,
+                [para(r(p, sz=1050, color="1A2A4A"), align="ctr", space_before=0)],
+                fill="EAF0FB", line=(9525, "9DB3D8"), anchor="ctr")); sid += 1
+    shapes.append(textbox(sid, inch(0.5), SH - inch(0.92), SW - inch(1.0), inch(0.5),
+        [para(r(C.ORG_DOTTED, sz=900, color=GREY, i=True), space_before=0)], anchor="t"))
+    shapes.append(footer())
+    slide("".join(shapes))
+
+if getattr(C, "ORG_GROUPS", None):
+    org_slide()
+if getattr(C, "RESOURCES_ROWS", None):
+    table_slide("Resources & Investment Envelope",
+                "The people, budget and estate within the role's control",
+                "Part A \u2022 Resources", C.RESOURCES_COLUMNS, C.RESOURCES_ROWS,
+                [22, 46, 32], fontsz=1050, note=C.RESOURCES_NOTE)
+
 # ----- PART B -----
 divider_slide("Part B", "Core Functional Domains \u2014 End-to-End Responsibilities")
 # domains at a glance (table 12 rows, 2 cols id/title + objective short)

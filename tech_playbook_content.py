@@ -695,3 +695,48 @@ PARTS = [
     ("Part E", "Performance, Accountability & 30-60-90 Onboarding"),
     ("Part F", "Appendices \u2014 Do's & Don'ts, Glossary, Templates"),
 ]
+
+
+
+# ---------------------------------------------------------------------------
+# OPTIONAL: Reporting structure / organization (rendered if present)
+# ---------------------------------------------------------------------------
+ORG_REPORTS_TO = ("CEO / COO  \u2022  Governance: Board Technology / Risk Committee  \u2022  "
+                  "Member, Executive Committee")
+ORG_TOP = "Head of Technology (Chief Technology Officer)"
+ORG_GROUPS = {
+    "Build \u2014 Engineering & Delivery": [
+        "Software Engineering & Product Delivery",
+        "Enterprise Applications & Integration",
+        "Enterprise Architecture",
+    ],
+    "Run \u2014 Platforms & Operations": [
+        "Infrastructure, Cloud & Platform Engineering",
+        "IT Operations, Service Mgmt & SRE",
+        "Data, Analytics & AI",
+    ],
+    "Protect & Govern": [
+        "Cybersecurity (CISO)*",
+        "Technology Risk & Controls",
+        "PMO, Vendor & Technology Finance (FinOps)",
+    ],
+}
+ORG_DOTTED = ("* CISO may be a direct report or a strong dotted-line partnership depending on firm "
+              "structure. Business-unit technology leads / Business Relationship Managers align to "
+              "the Head of Technology via a dotted line.")
+
+# ---------------------------------------------------------------------------
+# OPTIONAL: Resources & investment envelope (rendered if present)
+# ---------------------------------------------------------------------------
+RESOURCES_COLUMNS = ["Resource dimension", "What the role controls", "Illustrative shape"]
+RESOURCES_ROWS = [
+    ["People", "The engineering & technology organization plus partners", "Blend of FTE, managed-service & contingent talent"],
+    ["Budget", "The technology capex + opex envelope", "Run / Change / Innovate investment mix"],
+    ["Spend mix", "Allocation across keep-the-lights-on vs. growth", "~60% Run \u00b7 30% Change \u00b7 10% Innovate (illustrative)"],
+    ["Application estate", "Full application portfolio lifecycle", "Core, enterprise, digital & integration apps"],
+    ["Infrastructure", "Cloud, data-center, network & endpoints", "Cloud-first hybrid platform"],
+    ["Data & AI", "Enterprise data platform & governed AI", "Governed data products & models"],
+    ["Third parties", "The vendor & cloud ecosystem", "Tiered, concentration- & resilience-managed"],
+]
+RESOURCES_NOTE = ("Figures are illustrative placeholders to show the shape of the envelope; actual "
+                  "numbers are set in the annual budget and workforce plan.")
