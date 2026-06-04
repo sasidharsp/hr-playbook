@@ -9,7 +9,29 @@ Features:
 """
 import zipfile
 import datetime
-import playbook_content as C
+import os
+import importlib
+C = importlib.import_module(os.environ.get("PLAYBOOK_MODULE", "playbook_content"))
+
+# ---- content-driven document identity (with safe fallbacks) ----
+_DOC_TITLE = C.META.get("doc_title", u"%s \u2014 %s" % (C.META["title"], C.META["subtitle"]))
+_COVER_TITLE = C.META.get("cover_title", C.META["title"]).upper()
+_COVER_SUB = C.META.get("subtitle", "Role & Responsibilities Playbook")
+_KEYWORDS = C.META.get("keywords", "Playbook, Roles, Responsibilities")
+_COMPANY = C.META.get("company", "Organization")
+_FILEBASE = C.META.get("filename", "Role_Responsibilities_Playbook")
+_INTRO = C.META.get("intro",
+    "This document is the master reference for the role. It defines the role end-to-end "
+    "\u2014 purpose, mandate, the full set of functional responsibilities, the operating model "
+    "and governance, the success profile, and how performance is measured. It is organized in "
+    "six parts and is intended to be followed in letter and spirit.")
+_PARTB_INTRO = C.META.get("partb_intro",
+    "The domains below constitute the full remit of the role. Each domain states its objective, "
+    "the detailed responsibilities (organized by sub-domain), the standardize-versus-adapt view, "
+    "key deliverables, the metrics that matter, the operating cadence, primary stakeholders and "
+    "enabling systems.")
+_DIM_LABEL = C.META.get("dimension_label", "Standardize vs. adapt")
+_SCORECARD_TITLE = C.META.get("scorecard_title", "Balanced Scorecard")
 
 # ----------------------------- palette ------------------------------------
 PRIMARY = "1F3864"   # deep navy
@@ -191,9 +213,9 @@ body = []
 
 # ---- COVER PAGE ----
 body.append(spacer(1400))
-body.append(text_para("GLOBAL HR EXECUTIVE", align="center", bold=True, size=64,
+body.append(text_para(_COVER_TITLE, align="center", bold=True, size=56,
                       color=PRIMARY, spacing_after=80))
-body.append(text_para("Role & Responsibilities Playbook", align="center", bold=True,
+body.append(text_para(_COVER_SUB, align="center", bold=True,
                       size=40, color=ACCENT, spacing_after=120))
 body.append(hrule())
 body.append(text_para(C.META["tagline"], align="center", italic=True, size=24,
@@ -218,12 +240,7 @@ body.append(page_break())
 
 # ---- HOW TO USE / OVERVIEW ----
 body.append(heading("How to Use This Playbook", 1))
-body.append(text_para(
-    "This document is the master reference for the Global HR Executive role. It defines "
-    "the role end-to-end \u2014 purpose, mandate, the full set of functional responsibilities, "
-    "the global operating model and governance, the success profile, and how performance is "
-    "measured. It is organized in six parts and is intended to be followed in letter and spirit, "
-    "while always respecting local law and works-council obligations.", spacing_after=120))
+body.append(text_para(_INTRO, spacing_after=120))
 body.append(text_para("Document structure", bold=True, size=24, color=PRIMARY))
 for code, title in C.PARTS:
     body.append(bullet("%s \u2014 %s" % (code, title)))
@@ -251,11 +268,7 @@ body.append(page_break())
 
 # ================= PART B — CORE FUNCTIONAL DOMAINS =======================
 body.append(heading("Part B \u2014 Core Functional Domains (End-to-End Responsibilities)", 1))
-body.append(text_para(
-    "The twelve domains below constitute the full remit of the role. Each domain states its "
-    "objective, the detailed responsibilities (organized by sub-domain), what to standardize "
-    "globally versus adapt locally, key deliverables, the metrics that matter, the operating "
-    "cadence, primary stakeholders and enabling systems.", spacing_after=120))
+body.append(text_para(_PARTB_INTRO, spacing_after=120))
 
 for d in C.DOMAINS:
     body.append(heading("%s. %s" % (d["id"][1:], d["title"]), 2))
@@ -268,8 +281,8 @@ for d in C.DOMAINS:
         body.append(heading(sd["name"], 3))
         for it in sd["items"]:
             body.append(bullet(it))
-    # global vs local table
-    body.append(text_para("Global vs. local", bold=True, size=22, color=PRIMARY,
+    # standardize vs adapt table
+    body.append(text_para(_DIM_LABEL, bold=True, size=22, color=PRIMARY,
                           spacing_before=60))
     gl = d["global_local"]
     gkeys = list(gl.keys())
@@ -327,7 +340,7 @@ body.append(page_break())
 
 # ====== PART E — PERFORMANCE, ACCOUNTABILITY & ONBOARDING ================
 body.append(heading("Part E \u2014 Performance, Accountability & Onboarding", 1))
-body.append(heading("E.1 Balanced People Scorecard", 2))
+body.append(heading("E.1 " + _SCORECARD_TITLE, 2))
 body.append(table(C.SCORECARD_COLUMNS, C.SCORECARD_ROWS,
                   col_pcts=[24, 52, 24], zebra=True, first_col_bold=True, font=16))
 body.append(heading("E.2 First 30-60-90 Day Plan", 2))
@@ -475,8 +488,8 @@ header_xml = (
     '<w:hdr %s><w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" '
     'w:color="%s"/></w:pBdr><w:jc w:val="left"/></w:pPr>'
     '<w:r><w:rPr><w:color w:val="%s"/><w:sz w:val="16"/></w:rPr>'
-    '<w:t>Global HR Executive \u2014 Role &amp; Responsibilities Playbook</w:t></w:r>'
-    '</w:p></w:hdr>' ) % (NSP, ACCENT, GREY)
+    '<w:t>%s</w:t></w:r>'
+    '</w:p></w:hdr>' ) % (NSP, ACCENT, GREY, esc(_DOC_TITLE))
 
 footer_xml = (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -530,22 +543,22 @@ core_xml = (
     '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" '
     'xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" '
     'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
-    '<dc:title>Global HR Executive \u2014 Role &amp; Responsibilities Playbook</dc:title>'
+    '<dc:title>%s</dc:title>'
     '<dc:creator>%s</dc:creator>'
-    '<cp:keywords>HR, Global, Playbook, Roles, Responsibilities</cp:keywords>'
+    '<cp:keywords>%s</cp:keywords>'
     '<dcterms:created xsi:type="dcterms:W3CDTF">%s</dcterms:created>'
     '<dcterms:modified xsi:type="dcterms:W3CDTF">%s</dcterms:modified>'
-    '</cp:coreProperties>' % (esc(C.META["owner"]), now, now))
+    '</cp:coreProperties>' % (esc(_DOC_TITLE), esc(C.META["owner"]), esc(_KEYWORDS), now, now))
 
 app_xml = (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
     '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">'
     '<Application>Kiro Playbook Generator</Application>'
-    '<Company>People Function</Company>'
-    '</Properties>')
+    '<Company>%s</Company>'
+    '</Properties>' % esc(_COMPANY))
 
 # ------------------------------ write zip ----------------------------------
-OUT = "Global_HR_Executive_Playbook.docx"
+OUT = _FILEBASE + ".docx"
 with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as z:
     z.writestr("[Content_Types].xml", content_types)
     z.writestr("_rels/.rels", root_rels)

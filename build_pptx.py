@@ -8,7 +8,21 @@ tables) so it renders consistently without depending on layout placeholders.
 """
 import zipfile
 import datetime
-import playbook_content as C
+import os
+import importlib
+C = importlib.import_module(os.environ.get("PLAYBOOK_MODULE", "playbook_content"))
+
+# ---- content-driven identity (safe fallbacks) ----
+_DOC_TITLE = C.META.get("doc_title", u"%s \u2014 %s" % (C.META["title"], C.META["subtitle"]))
+_COVER_TITLE = C.META.get("cover_title", C.META["title"]).upper()
+_COVER_SUB = C.META.get("subtitle", "Role & Responsibilities Playbook")
+_KEYWORDS = C.META.get("keywords", "Playbook, Roles, Responsibilities")
+_COMPANY = C.META.get("company", "Organization")
+_FILEBASE = C.META.get("filename", "Role_Responsibilities_Playbook")
+_TITLE_SZ = 5400 if len(_COVER_TITLE) <= 20 else (4200 if len(_COVER_TITLE) <= 32 else 3200)
+_SCORECARD_TITLE = C.META.get("scorecard_title", "Balanced Scorecard")
+_CLOSING_TITLE = C.META.get("closing_title", "Clear. Comprehensive. Actionable.")
+_CLOSING_SUB = C.META.get("closing_subtitle", "A baseline to be followed in letter and spirit")
 
 # ------------------------------- palette -----------------------------------
 PRIMARY = "1F3864"   # deep navy
@@ -207,10 +221,10 @@ def title_slide():
     shapes.append(rect(3, 0, inch(3.55), SW, inch(0.10), ACCENT))
     shapes.append(rect(9, 0, inch(3.70), SW, inch(0.04), TEAL))
     shapes.append(textbox(4, inch(0.8), inch(1.15), SW - inch(1.6), inch(1.4),
-                          [para(r("GLOBAL HR EXECUTIVE", sz=5400, color=WHITE, b=True),
+                          [para(r(_COVER_TITLE, sz=_TITLE_SZ, color=WHITE, b=True),
                                 align="ctr", space_before=0)], anchor="b"))
     shapes.append(textbox(5, inch(0.8), inch(2.55), SW - inch(1.6), inch(0.9),
-                          [para(r("Role & Responsibilities Playbook", sz=3000,
+                          [para(r(_COVER_SUB, sz=3000,
                                   color=LIGHTBLUE, b=True), align="ctr",
                                 space_before=0)], anchor="t"))
     shapes.append(textbox(6, inch(0.8), inch(3.95), SW - inch(1.6), inch(0.8),
@@ -411,7 +425,8 @@ for sub, items in C.OPERATING_MODEL.items():
     om.append((sub, 0))
     for it in items:
         om.append((it, 1))
-bullets_slide("Global HR Operating Model", "Global framework, local flavor \u2014 comply globally, adapt locally",
+bullets_slide(C.META.get("operating_model_title", "Operating Model"),
+              C.META.get("operating_model_kicker", "How the function is structured to deliver"),
               "Part C \u2022 Operating Model", om, two_col=True, body_sz=1150)
 table_slide("Decision Rights \u2014 RACI", "Who is Responsible, Accountable, Consulted, Informed",
             "Part C \u2022 RACI", C.RACI_COLUMNS, C.RACI_ROWS,
@@ -433,7 +448,7 @@ bullets_slide("Competencies & Success Profile", "What great looks like in the ro
 
 # ----- PART E -----
 divider_slide("Part E", "Performance, Accountability & 30-60-90 Onboarding")
-table_slide("Balanced People Scorecard", "How the role's impact is measured",
+table_slide(_SCORECARD_TITLE, "How the role's impact is measured",
             "Part E \u2022 Scorecard", C.SCORECARD_COLUMNS, C.SCORECARD_ROWS,
             [22, 54, 24], fontsz=1100)
 plan = []
@@ -466,10 +481,10 @@ def closing_slide():
     shapes.append(rect(2, 0, 0, SW, SH, PRIMARY))
     shapes.append(rect(3, inch(4.4), inch(3.5), inch(4.5), inch(0.08), ACCENT))
     shapes.append(textbox(4, inch(0.8), inch(2.1), SW - inch(1.6), inch(1.3),
-                          [para(r("Follow in Letter and Spirit", sz=3600, color=WHITE,
+                          [para(r(_CLOSING_TITLE, sz=3600, color=WHITE,
                                   b=True), align="ctr", space_before=0)], anchor="b"))
     shapes.append(textbox(5, inch(0.8), inch(3.75), SW - inch(1.6), inch(1.4),
-                          [para(r("Global framework \u2022 Local flavor \u2022 Measurable impact",
+                          [para(r(_CLOSING_SUB,
                                   sz=1600, color=LIGHTBLUE, i=True), align="ctr",
                                 space_before=0)], anchor="t"))
     shapes.append(textbox(6, inch(0.8), inch(5.4), SW - inch(1.6), inch(0.5),
@@ -643,23 +658,23 @@ core_xml = (
     '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" '
     'xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" '
     'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
-    '<dc:title>Global HR Executive \u2014 Role &amp; Responsibilities Playbook</dc:title>'
+    '<dc:title>%s</dc:title>'
     '<dc:creator>%s</dc:creator>'
-    '<cp:keywords>HR, Global, Playbook, Roles, Responsibilities</cp:keywords>'
+    '<cp:keywords>%s</cp:keywords>'
     '<dcterms:created xsi:type="dcterms:W3CDTF">%s</dcterms:created>'
     '<dcterms:modified xsi:type="dcterms:W3CDTF">%s</dcterms:modified>'
-    '</cp:coreProperties>' % (esc(C.META["owner"]), now, now))
+    '</cp:coreProperties>' % (esc(_DOC_TITLE), esc(C.META["owner"]), esc(_KEYWORDS), now, now))
 
 app_xml = (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
     '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" '
     'xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">'
     '<Application>Kiro Playbook Generator</Application>'
-    '<Slides>%d</Slides><Company>People Function</Company>'
-    '</Properties>' % N)
+    '<Slides>%d</Slides><Company>%s</Company>'
+    '</Properties>' % (N, esc(_COMPANY)))
 
 # ------------------------------ write zip ----------------------------------
-OUT = "Global_HR_Executive_Playbook.pptx"
+OUT = _FILEBASE + ".pptx"
 with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as z:
     z.writestr("[Content_Types].xml", content_types)
     z.writestr("_rels/.rels", root_rels)
